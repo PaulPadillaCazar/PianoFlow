@@ -1,0 +1,6 @@
+{
+  "name": "PianoFlow",
+  "description": "Private song-to-waterfall piano melody trainer for 61, 76, and 88-key keyboards on tablets and phones.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
