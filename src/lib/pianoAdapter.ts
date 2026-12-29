@@ -9,6 +9,17 @@ import type {
 } from '../types';
 import { analyzeSongChords, buildChordSpansFromWrittenChords } from './chordAnalyzer';
 
+function hasExplicitPianoHandTracks(song: Song): boolean {
+  if (!song.tracks || song.tracks.length !== 2) return false;
+  const isRightName = (name: string) => /\b(right(\s*hand)?|rh)\b/i.test(name);
+  const isLeftName = (name: string) => /\b(left(\s*hand)?|lh)\b/i.test(name);
+  const [t0, t1] = song.tracks;
+  return (
+    (isRightName(t0.name) && isLeftName(t1.name)) ||
+    (isRightName(t1.name) && isLeftName(t0.name))
+  );
+}
+
 export function getDefaultAdapterConfig(song: Song): SongAdapterConfig {
   const trackRoles: Record<number, TrackRole> = {};
   if (song.tracks) {
@@ -16,9 +27,12 @@ export function getDefaultAdapterConfig(song: Song): SongAdapterConfig {
       trackRoles[tr.trackIndex] = tr.defaultRole;
     }
   }
+  const hasSeparatedHands =
+    (song.source === 'musicxml' && song.hasLeftHand) ||
+    (song.source === 'midi' && song.hasLeftHand && hasExplicitPianoHandTracks(song));
   return {
-    // Two-hand MusicXML piano scores already separate both hands cleanly -> ready in Original mode
-    mode: song.source === 'musicxml' && song.hasLeftHand ? 'original' : 'melody',
+    // Two-hand MusicXML and explicit RH/LH multi-track MIDIs open ready in Original mode
+    mode: hasSeparatedHands ? 'original' : 'melody',
     easyLeftStyle: 'bass',
     trackRoles,
   };

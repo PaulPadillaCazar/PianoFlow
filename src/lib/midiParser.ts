@@ -200,7 +200,7 @@ export function parseMidiFile(
             if (
               !detectedSongTitle &&
               t === 0 &&
-              !/^(track|piano|right|left|untitled|melody|bass|channel)/i.test(text)
+              !/^(track|piano|right|left|untitled|melody|bass|channel|tempo|meta)/i.test(text)
             ) {
               detectedSongTitle = text;
             }
@@ -354,9 +354,28 @@ export function parseMidiFile(
   if (trackEntries.length === 1) {
     defaultRoleMap.set(trackEntries[0].trackIndex, 'right');
   } else if (trackEntries.length === 2) {
-    const [a, b] = [...trackEntries].sort((x, y) => y.avgMidi - x.avgMidi);
-    defaultRoleMap.set(a.trackIndex, 'right');
-    defaultRoleMap.set(b.trackIndex, 'left');
+    const [t0, t1] = trackEntries;
+    const isRightName = (name: string) => /\b(right(\s*hand)?|rh)\b/i.test(name);
+    const isLeftName = (name: string) => /\b(left(\s*hand)?|lh)\b/i.test(name);
+    if (
+      (isRightName(t0.name) && isLeftName(t1.name)) ||
+      (isRightName(t0.name) && !isRightName(t1.name)) ||
+      (!isLeftName(t0.name) && isLeftName(t1.name))
+    ) {
+      defaultRoleMap.set(t0.trackIndex, 'right');
+      defaultRoleMap.set(t1.trackIndex, 'left');
+    } else if (
+      (isRightName(t1.name) && isLeftName(t0.name)) ||
+      (isRightName(t1.name) && !isRightName(t0.name)) ||
+      (!isLeftName(t1.name) && isLeftName(t0.name))
+    ) {
+      defaultRoleMap.set(t1.trackIndex, 'right');
+      defaultRoleMap.set(t0.trackIndex, 'left');
+    } else {
+      const [a, b] = [...trackEntries].sort((x, y) => y.avgMidi - x.avgMidi);
+      defaultRoleMap.set(a.trackIndex, 'right');
+      defaultRoleMap.set(b.trackIndex, 'left');
+    }
   } else {
     // 3+ tracks: pick the cleanest lead/melody track(s) for Right Hand, bass/accompaniment for Left Hand,
     // and mute pad/FX/filler tracks by default (user can toggle any track anytime in Track Picker)
@@ -464,7 +483,11 @@ export function parseMidiFile(
     .sort((a, b) => a.startMs - b.startMs || a.midi - b.midi);
 
   const primaryBpm = Math.round(60000000 / Math.max(100000, compactTempos[0].usPerQuarter));
-  const cleanFileName = fileName.replace(/\.(mid|midi)$/i, '').replace(/[_-]+/g, ' ').trim();
+  const cleanFileName = fileName
+    .replace(/\.(mid|midi)$/i, '')
+    .replace(/[_-]+(multitrack|both|rh|lh)$/i, '')
+    .replace(/[_-]+/g, ' ')
+    .trim();
 
   return {
     id: `midi-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
