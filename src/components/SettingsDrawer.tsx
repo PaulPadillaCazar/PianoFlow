@@ -170,9 +170,15 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
             />
             <ToggleRow
               label="Finger Numbers on Bars"
-              description="Show written fingerings (1–5) from MusicXML piano scores inside falling bars."
+              description="Show written or auto-suggested fingerings (1–5) inside falling bars."
               checked={settings.showFingerNumbers}
               onChange={(val) => onUpdateSettings({ showFingerNumbers: val })}
+            />
+            <ToggleRow
+              label="Auto-Suggest Missing Fingerings"
+              description="Automatically compute ergonomic 1–5 fingerings for MIDI files and MusicXML notes without written fingerings."
+              checked={settings.autoFingerings}
+              onChange={(val) => onUpdateSettings({ autoFingerings: val })}
             />
             <ToggleRow
               label="Silent Beat Pulse"

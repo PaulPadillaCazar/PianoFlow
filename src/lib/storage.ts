@@ -14,6 +14,7 @@ export const DEFAULT_SETTINGS: PracticeSettings = {
   viewMode: 'fit',
   showNoteNames: true,
   showFingerNumbers: true,
+  autoFingerings: true,
   lookAheadMs: 3000,
   splitMidiNote: 60,
   audioPreviewEnabled: false, // Silent-first for real piano practice

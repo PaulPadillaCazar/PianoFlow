@@ -70,6 +70,7 @@ export interface PracticeSettings {
   viewMode: ViewMode;
   showNoteNames: boolean;
   showFingerNumbers: boolean;
+  autoFingerings: boolean;
   lookAheadMs: number;
   splitMidiNote: number;
   audioPreviewEnabled: boolean;

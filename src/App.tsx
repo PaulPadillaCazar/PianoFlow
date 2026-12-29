@@ -10,6 +10,7 @@ import { STARTER_SONGS } from './lib/starterSongs';
 import { exportSongToMidi, parseMidiFile } from './lib/midiParser';
 import { parseMusicXmlFile } from './lib/musicXmlParser';
 import { buildAdaptedNotes, getDefaultAdapterConfig } from './lib/pianoAdapter';
+import { applyAutoFingerings } from './lib/fingeringEngine';
 import {
   KEYBOARD_RANGES,
   analyzeRangeFit,
@@ -137,6 +138,15 @@ export default function App() {
   const adapted = useMemo(
     () => buildAdaptedNotes(activeSong, activeAdapterConfig, settings.splitMidiNote),
     [activeSong, activeAdapterConfig, settings.splitMidiNote],
+  );
+
+  // Live biomechanical auto-fingering for MIDI songs and MusicXML notes without written fingerings
+  const playableNotes = useMemo(
+    () =>
+      settings.autoFingerings
+        ? applyAutoFingerings(adapted.notes, transpose)
+        : adapted.notes,
+    [adapted.notes, transpose, settings.autoFingerings],
   );
 
   const showToast = useCallback((message: string) => {
@@ -728,7 +738,7 @@ export default function App() {
 
       <WaterfallStage
         song={activeSong}
-        notes={adapted.notes}
+        notes={playableNotes}
         harmonyNotes={adapted.harmonyReferenceNotes}
         currentTimeRef={currentTimeRef}
         isPlaying={isPlaying}
